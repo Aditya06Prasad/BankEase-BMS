@@ -1,21 +1,12 @@
 package com.bankease.bankease_backend;
 
 import com.bankease.bankease_backend.dto.*;
-import com.bankease.bankease_backend.entity.BankAccount;
-import com.bankease.bankease_backend.entity.Transaction;
-import com.bankease.bankease_backend.entity.User;
 import com.bankease.bankease_backend.exception.ApiException;
-import com.bankease.bankease_backend.repository.BankAccountRepo;
-import com.bankease.bankease_backend.repository.TransactionRepo;
-import com.bankease.bankease_backend.repository.UserRepo;
 import com.bankease.bankease_backend.service.BankingService;
 import com.bankease.bankease_backend.service.JwtService;
 import com.bankease.bankease_backend.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,38 +14,25 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class UserAndBankingServiceTests {
 
-    @Mock
-    private UserRepo userRepo;
-
-    @Mock
-    private BankAccountRepo bankAccountRepo;
-
-    @Mock
-    private TransactionRepo transactionRepo;
-
-    private PasswordEncoder passwordEncoder;
+    private InMemoryRepositories repos;
     private JwtService jwtService;
     private UserService userService;
     private BankingService bankingService;
 
     @BeforeEach
     void setUp() {
-        passwordEncoder = new BCryptPasswordEncoder();
+        repos = new InMemoryRepositories();
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         jwtService = new JwtService();
         ReflectionTestUtils.setField(jwtService, "secretKey", "your-super-secret-key-change-this-later");
 
-        userService = new UserService(userRepo, bankAccountRepo, passwordEncoder, jwtService);
-        bankingService = new BankingService(userService, bankAccountRepo, transactionRepo);
+        userService = new UserService(repos.userRepo(), repos.bankAccountRepo(), passwordEncoder, jwtService);
+        bankingService = new BankingService(userService, repos.bankAccountRepo(), repos.transactionRepo());
     }
 
     @Test
@@ -65,15 +43,6 @@ class UserAndBankingServiceTests {
         request.setPassword("secret123");
         request.setPhoneNumber("9876543210");
 
-        when(userRepo.existsByEmail("aditya@example.com")).thenReturn(false);
-        when(bankAccountRepo.existsByAccountNumber(anyString())).thenReturn(false);
-        when(userRepo.save(any(User.class))).thenAnswer(inv -> {
-            User u = inv.getArgument(0);
-            u.setId(1L);
-            return u;
-        });
-        when(bankAccountRepo.save(any(BankAccount.class))).thenAnswer(inv -> inv.getArgument(0));
-
         LoginResponse response = userService.registerUser(request);
 
         assertEquals(1L, response.getId());
@@ -81,7 +50,11 @@ class UserAndBankingServiceTests {
         assertFalse(response.isHasPin());
         assertNotNull(response.getToken());
         assertTrue(jwtService.isTokenValid(response.getToken(), "aditya@example.com"));
-        verify(bankAccountRepo, times(1)).save(any(BankAccount.class));
+
+        List<AccountResponse> accounts = bankingService.getAccounts("aditya@example.com");
+        assertEquals(1, accounts.size());
+        assertTrue(accounts.get(0).isPrimary());
+        assertEquals("Savings Account", accounts.get(0).getType());
     }
 
     @Test
@@ -92,7 +65,7 @@ class UserAndBankingServiceTests {
         request.setPassword("secret123");
         request.setPhoneNumber("9876543210");
 
-        when(userRepo.existsByEmail("aditya@example.com")).thenReturn(true);
+        userService.registerUser(request);
 
         ApiException ex = assertThrows(ApiException.class, () -> userService.registerUser(request));
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
@@ -100,12 +73,12 @@ class UserAndBankingServiceTests {
 
     @Test
     void loginUserRejectsInvalidPasswordWithUnauthorized() {
-        User user = new User();
-        user.setId(1L);
-        user.setEmail("aditya@example.com");
-        user.setPassword(passwordEncoder.encode("correctpass"));
-
-        when(userRepo.findByEmail("aditya@example.com")).thenReturn(Optional.of(user));
+        UserRequest reg = new UserRequest();
+        reg.setName("Aditya");
+        reg.setEmail("aditya@example.com");
+        reg.setPassword("correctpass");
+        reg.setPhoneNumber("9876543210");
+        userService.registerUser(reg);
 
         LoginRequest request = new LoginRequest();
         request.setEmail("aditya@example.com");
@@ -116,92 +89,75 @@ class UserAndBankingServiceTests {
     }
 
     @Test
-    void depositWithdrawAndTransferFlow() {
-        User sender = new User();
-        sender.setId(1L);
-        sender.setName("Aditya");
-        sender.setEmail("aditya@example.com");
-        sender.setTransactionPin(passwordEncoder.encode("1234"));
+    void depositWithdrawAndInternalTransferFlow() {
+        UserRequest senderReq = new UserRequest();
+        senderReq.setName("Aditya");
+        senderReq.setEmail("aditya@example.com");
+        senderReq.setPassword("password123");
+        senderReq.setPhoneNumber("9876543210");
+        userService.registerUser(senderReq);
 
-        BankAccount senderAccount = new BankAccount();
-        senderAccount.setId(10L);
-        senderAccount.setUser(sender);
-        senderAccount.setAccountType("Savings Account");
-        senderAccount.setAccountNumber("308112345678");
-        senderAccount.setIfscCode("BNKE0001234");
-        senderAccount.setBalance(new BigDecimal("1000.00"));
-        senderAccount.setPrimaryAccount(true);
+        UpdatePinRequest pinReq = new UpdatePinRequest();
+        pinReq.setNewPin("1234");
+        userService.updatePin("aditya@example.com", pinReq);
 
-        User receiver = new User();
-        receiver.setId(2L);
-        receiver.setName("Rohan");
+        UserRequest receiverReq = new UserRequest();
+        receiverReq.setName("Rohan");
+        receiverReq.setEmail("rohan@example.com");
+        receiverReq.setPassword("password123");
+        receiverReq.setPhoneNumber("9876543211");
+        userService.registerUser(receiverReq);
 
-        BankAccount receiverAccount = new BankAccount();
-        receiverAccount.setId(20L);
-        receiverAccount.setUser(receiver);
-        receiverAccount.setAccountType("Savings Account");
-        receiverAccount.setAccountNumber("308187654321");
-        receiverAccount.setIfscCode("BNKE0001234");
-        receiverAccount.setBalance(new BigDecimal("200.00"));
+        AccountResponse senderAcc = bankingService.getAccounts("aditya@example.com").get(0);
+        AccountResponse receiverAcc = bankingService.getAccounts("rohan@example.com").get(0);
 
-        when(userRepo.findByEmail("aditya@example.com")).thenReturn(Optional.of(sender));
-        when(bankAccountRepo.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(senderAccount));
-        when(bankAccountRepo.findByAccountNumber("308187654321")).thenReturn(Optional.of(receiverAccount));
-        when(bankAccountRepo.save(any(BankAccount.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(transactionRepo.save(any(Transaction.class))).thenAnswer(inv -> {
-            Transaction tx = inv.getArgument(0);
-            tx.setId(99L);
-            return tx;
-        });
-
-        // Deposit 500 -> balance 1500
         DepositWithdrawRequest depositReq = new DepositWithdrawRequest();
-        depositReq.setAccountId(10L);
-        depositReq.setAmount(new BigDecimal("500.00"));
+        depositReq.setAccountId(senderAcc.getId());
+        depositReq.setAmount(new BigDecimal("1000.00"));
         TransactionResponse depositRes = bankingService.deposit("aditya@example.com", depositReq);
-        assertEquals(new BigDecimal("1500.00"), depositRes.getBalanceAfter());
+        assertEquals(new BigDecimal("1000.00"), depositRes.getBalanceAfter());
 
-        // Withdraw 200 with PIN -> balance 1300
         DepositWithdrawRequest withdrawReq = new DepositWithdrawRequest();
-        withdrawReq.setAccountId(10L);
+        withdrawReq.setAccountId(senderAcc.getId());
         withdrawReq.setAmount(new BigDecimal("200.00"));
         withdrawReq.setPin("1234");
         TransactionResponse withdrawRes = bankingService.withdraw("aditya@example.com", withdrawReq);
-        assertEquals(new BigDecimal("1300.00"), withdrawRes.getBalanceAfter());
+        assertEquals(new BigDecimal("800.00"), withdrawRes.getBalanceAfter());
 
-        // Transfer 300 to internal account -> sender 1000, receiver 500
         TransferRequest transferReq = new TransferRequest();
-        transferReq.setFromAccountId(10L);
+        transferReq.setFromAccountId(senderAcc.getId());
         transferReq.setRecipientName("Rohan");
-        transferReq.setAccountNumber("308187654321");
+        transferReq.setAccountNumber(receiverAcc.getAccountNumber());
         transferReq.setIfscCode("BNKE0001234");
         transferReq.setAmount(new BigDecimal("300.00"));
         transferReq.setPin("1234");
 
         TransactionResponse transferRes = bankingService.transfer("aditya@example.com", transferReq);
-        assertEquals(new BigDecimal("1000.00"), transferRes.getBalanceAfter());
-        assertEquals(new BigDecimal("500.00"), receiverAccount.getBalance());
+        assertEquals(new BigDecimal("500.00"), transferRes.getBalanceAfter());
+        assertEquals(new BigDecimal("300.00"), bankingService.getAccounts("rohan@example.com").get(0).getBalance());
+
+        DashboardResponse dashboard = bankingService.getDashboard("aditya@example.com");
+        assertEquals(new BigDecimal("500.00"), dashboard.getTotalBalance());
+        assertEquals(3, dashboard.getRecentTransactions().size());
     }
 
     @Test
     void transferRejectsInsufficientBalanceAndInvalidPin() {
-        User sender = new User();
-        sender.setId(1L);
-        sender.setEmail("aditya@example.com");
-        sender.setTransactionPin(passwordEncoder.encode("1234"));
+        UserRequest senderReq = new UserRequest();
+        senderReq.setName("Aditya");
+        senderReq.setEmail("aditya@example.com");
+        senderReq.setPassword("password123");
+        senderReq.setPhoneNumber("9876543210");
+        userService.registerUser(senderReq);
 
-        BankAccount senderAccount = new BankAccount();
-        senderAccount.setId(10L);
-        senderAccount.setUser(sender);
-        senderAccount.setAccountType("Savings Account");
-        senderAccount.setAccountNumber("308112345678");
-        senderAccount.setBalance(new BigDecimal("100.00"));
+        UpdatePinRequest pinReq = new UpdatePinRequest();
+        pinReq.setNewPin("1234");
+        userService.updatePin("aditya@example.com", pinReq);
 
-        when(userRepo.findByEmail("aditya@example.com")).thenReturn(Optional.of(sender));
-        when(bankAccountRepo.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(senderAccount));
+        AccountResponse senderAcc = bankingService.getAccounts("aditya@example.com").get(0);
 
         TransferRequest wrongPinReq = new TransferRequest();
-        wrongPinReq.setFromAccountId(10L);
+        wrongPinReq.setFromAccountId(senderAcc.getId());
         wrongPinReq.setRecipientName("Rohan");
         wrongPinReq.setAccountNumber("308187654321");
         wrongPinReq.setIfscCode("BNKE0001234");
@@ -213,7 +169,7 @@ class UserAndBankingServiceTests {
         assertEquals("Invalid transaction PIN.", pinEx.getMessage());
 
         TransferRequest lowBalanceReq = new TransferRequest();
-        lowBalanceReq.setFromAccountId(10L);
+        lowBalanceReq.setFromAccountId(senderAcc.getId());
         lowBalanceReq.setRecipientName("Rohan");
         lowBalanceReq.setAccountNumber("308187654321");
         lowBalanceReq.setIfscCode("BNKE0001234");
@@ -226,34 +182,33 @@ class UserAndBankingServiceTests {
     }
 
     @Test
-    void dashboardAggregatesAccountsAndTransactions() {
-        User user = new User();
-        user.setId(1L);
-        user.setName("Aditya");
-        user.setEmail("aditya@example.com");
-        user.setPhoneNumber("9876543210");
+    void updateProfileRefreshesTokenOnEmailChangeAndForgotPasswordWorks() {
+        UserRequest reg = new UserRequest();
+        reg.setName("Aditya");
+        reg.setEmail("old@example.com");
+        reg.setPassword("password123");
+        reg.setPhoneNumber("9876543210");
+        userService.registerUser(reg);
 
-        BankAccount a1 = new BankAccount();
-        a1.setId(1L);
-        a1.setUser(user);
-        a1.setAccountType("Savings Account");
-        a1.setAccountNumber("308100001111");
-        a1.setBalance(new BigDecimal("5000.00"));
-        a1.setPrimaryAccount(true);
+        UpdateProfileRequest update = new UpdateProfileRequest();
+        update.setName("Aditya Updated");
+        update.setEmail("new@example.com");
+        update.setPhoneNumber("9876543210");
 
-        BankAccount a2 = new BankAccount();
-        a2.setId(2L);
-        a2.setUser(user);
-        a2.setAccountType("Current Account");
-        a2.setAccountNumber("308100002222");
-        a2.setBalance(new BigDecimal("2500.50"));
+        UserResponse updated = userService.updateProfile("old@example.com", update);
+        assertEquals("new@example.com", updated.getEmail());
+        assertNotNull(updated.getToken());
+        assertTrue(jwtService.isTokenValid(updated.getToken(), "new@example.com"));
 
-        when(userRepo.findByEmail("aditya@example.com")).thenReturn(Optional.of(user));
-        when(bankAccountRepo.findByUserIdOrderByPrimaryAccountDescIdAsc(1L)).thenReturn(List.of(a1, a2));
-        when(transactionRepo.findTop5ByAccountUserIdOrderByCreatedAtDescIdDesc(1L)).thenReturn(List.of());
+        ForgotPasswordRequest forgot = new ForgotPasswordRequest();
+        forgot.setEmail("new@example.com");
+        forgot.setPhoneNumber("9876543210");
+        forgot.setNewPassword("newpassword123");
+        userService.forgotPassword(forgot);
 
-        DashboardResponse dashboard = bankingService.getDashboard("aditya@example.com");
-        assertEquals(new BigDecimal("7500.50"), dashboard.getTotalBalance());
-        assertEquals(2, dashboard.getAccounts().size());
+        LoginRequest login = new LoginRequest();
+        login.setEmail("new@example.com");
+        login.setPassword("newpassword123");
+        assertNotNull(userService.loginUser(login).getToken());
     }
 }
