@@ -220,29 +220,29 @@ const Settings = () => {
   return (
     <MainLayout>
       <div className="min-w-0 p-8">
-        <h1 className="text-3xl font-bold text-gray-800">Settings</h1>
+        <h1 className="text-3xl font-bold text-[#16382D]">Settings</h1>
 
-        <p className="mt-2 text-gray-600">
+        <p className="mt-2 text-[#16382D]/70">
           Manage your profile and account preferences.
         </p>
 
         {/* Profile Settings Form */}
         <form
           onSubmit={handleSubmit}
-          className="mt-8 max-w-3xl rounded-xl bg-white p-6 shadow-sm"
+          className="mt-8 max-w-3xl rounded-xl bg-white border border-emerald-100 p-6 shadow-sm"
         >
-          <div className="border-b border-gray-200 pb-4">
-            <h2 className="text-xl font-semibold text-gray-800">
+          <div className="border-b border-emerald-100 pb-4">
+            <h2 className="text-xl font-semibold text-[#16382D]">
               Profile Information
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[#16382D]/60">
               Update your profile picture and personal information.
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col gap-5 border-b border-gray-200 pb-6 sm:flex-row sm:items-center">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-3xl font-semibold text-blue-600">
+          <div className="mt-6 flex flex-col gap-5 border-b border-emerald-100 pb-6 sm:flex-row sm:items-center">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#D1FAE5] text-3xl font-semibold text-[#059669]">
               {profilePic ? (
                 <img
                   src={profilePic}
@@ -255,13 +255,13 @@ const Settings = () => {
             </div>
 
             <div>
-              <h3 className="font-semibold text-gray-800">Profile Picture</h3>
+              <h3 className="font-semibold text-[#16382D]">Profile Picture</h3>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-[#16382D]/60">
                 Upload a JPG or PNG image.
               </p>
 
-              <label className="mt-3 inline-block cursor-pointer rounded-lg border border-blue-600 px-4 py-2 font-medium text-blue-600 transition hover:bg-blue-50">
+              <label className="mt-3 inline-block cursor-pointer rounded-lg border border-[#059669] px-4 py-2 font-medium text-[#059669] transition hover:bg-[#D1FAE5]/50">
                 Choose Image
                 <input
                   type="file"
@@ -309,7 +309,7 @@ const Settings = () => {
           )}
 
           {success && (
-            <p className="mt-5 rounded-lg bg-green-100 px-4 py-3 text-green-700">
+            <p className="mt-5 rounded-lg bg-[#D1FAE5] px-4 py-3 text-[#16382D]">
               {success}
             </p>
           )}
@@ -326,14 +326,14 @@ const Settings = () => {
         {/* Security Settings Form */}
         <form
           onSubmit={handlePassSubmit}
-          className="mt-8 max-w-3xl rounded-xl bg-white p-6 shadow-sm"
+          className="mt-8 max-w-3xl rounded-xl bg-white border border-emerald-100 p-6 shadow-sm"
         >
-          <div className="border-b border-gray-200 pb-4">
-            <h2 className="text-xl font-semibold text-gray-800">
+          <div className="border-b border-emerald-100 pb-4">
+            <h2 className="text-xl font-semibold text-[#16382D]">
               Security Settings
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[#16382D]/60">
               Update your account password.
             </p>
           </div>
@@ -374,7 +374,7 @@ const Settings = () => {
           )}
 
           {passSuccess && (
-            <p className="mt-5 rounded-lg bg-green-100 px-4 py-3 text-green-700">
+            <p className="mt-5 rounded-lg bg-[#D1FAE5] px-4 py-3 text-[#16382D]">
               {passSuccess}
             </p>
           )}
@@ -391,14 +391,14 @@ const Settings = () => {
         {/* Transaction PIN Form */}
         <form
           onSubmit={handlePinSubmit}
-          className="mt-8 max-w-3xl rounded-xl bg-white p-6 shadow-sm"
+          className="mt-8 max-w-3xl rounded-xl bg-white border border-emerald-100 p-6 shadow-sm"
         >
-          <div className="border-b border-gray-200 pb-4">
-            <h2 className="text-xl font-semibold text-gray-800">
+          <div className="border-b border-emerald-100 pb-4">
+            <h2 className="text-xl font-semibold text-[#16382D]">
               Transaction PIN
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[#16382D]/60">
               {user?.hasPin
                 ? "Update your 4-digit PIN used to authorize transfers and withdrawals."
                 : "Set a 4-digit PIN to authorize transfers and withdrawals."}
@@ -449,7 +449,7 @@ const Settings = () => {
           )}
 
           {pinSuccess && (
-            <p className="mt-5 rounded-lg bg-green-100 px-4 py-3 text-green-700">
+            <p className="mt-5 rounded-lg bg-[#D1FAE5] px-4 py-3 text-[#16382D]">
               {pinSuccess}
             </p>
           )}

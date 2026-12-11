@@ -72,8 +72,8 @@ const ForgotPassword = () => {
 
   return (
     <AuthLayout>
-      <h2 className="text-3xl font-bold text-slate-800">Reset Password</h2>
-      <p className="text-slate-500 mt-2 mb-6">
+      <h2 className="text-3xl font-bold text-[#16382D]">Reset Password</h2>
+      <p className="text-[#16382D]/70 mt-2 mb-6">
         Verify your registered email and phone number to set a new password.
       </p>
 
@@ -128,16 +128,16 @@ const ForgotPassword = () => {
         )}
 
         {success && (
-          <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-600">
+          <p className="mt-3 rounded-lg bg-[#D1FAE5] px-3 py-2 text-sm text-[#16382D]">
             {success}
           </p>
         )}
 
-        <p className="text-center text-slate-600 mt-6">
+        <p className="text-center text-[#16382D]/80 mt-6">
           Remembered your password?{" "}
           <Link
             to="/login"
-            className="text-blue-600 font-semibold hover:text-blue-700"
+            className="text-[#059669] font-semibold hover:text-[#047857]"
           >
             Back to Login
           </Link>

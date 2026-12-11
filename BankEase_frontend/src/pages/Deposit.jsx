@@ -78,16 +78,16 @@ const Deposit = () => {
   return (
     <MainLayout>
       <div className="p-6">
-        <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-md p-6">
-          <h1 className="text-3xl font-bold mb-2 text-gray-800">
+        <div className="max-w-2xl mx-auto bg-white border border-emerald-100 rounded-xl shadow-sm p-6">
+          <h1 className="text-3xl font-bold mb-2 text-[#16382D]">
             Deposit Money
           </h1>
-          <p className="text-gray-500 mb-6">
+          <p className="text-[#16382D]/70 mb-6">
             Add funds instantly to your BankEase account.
           </p>
 
           {loadingAccounts ? (
-            <p className="text-gray-500">Loading your accounts...</p>
+            <p className="text-[#16382D]/60">Loading your accounts...</p>
           ) : accounts.length === 0 ? (
             <p className="text-red-600">
               No active accounts found. Please open an account first.
@@ -97,7 +97,7 @@ const Deposit = () => {
               <div>
                 <label
                   htmlFor="accountId"
-                  className="block text-sm font-medium text-slate-700 mb-2"
+                  className="block text-sm font-medium text-[#16382D] mb-2"
                 >
                   Select Account
                 </label>
@@ -109,7 +109,7 @@ const Deposit = () => {
                     setError("");
                     setSuccess("");
                   }}
-                  className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full border border-emerald-200 bg-white text-[#16382D] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#059669]"
                 >
                   {accounts.map((acc) => (
                     <option key={acc.id} value={acc.id}>
@@ -119,7 +119,7 @@ const Deposit = () => {
                   ))}
                 </select>
                 {selectedAccount && (
-                  <p className="mt-2 text-sm text-gray-500">
+                  <p className="mt-2 text-sm text-[#16382D]/60">
                     Current Balance: ₹{formatCurrency(selectedAccount.balance)}
                   </p>
                 )}
@@ -151,7 +151,7 @@ const Deposit = () => {
               />
 
               {success && (
-                <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+                <p className="rounded-lg bg-[#D1FAE5] px-4 py-3 text-sm text-[#16382D]">
                   {success}
                 </p>
               )}

@@ -39,9 +39,9 @@ const Transactions = () => {
   return (
     <MainLayout>
       <div className="min-w-0 p-8">
-        <h1 className="text-3xl font-bold text-gray-800">Transactions</h1>
+        <h1 className="text-3xl font-bold text-[#16382D]">Transactions</h1>
 
-        <p className="mt-2 text-gray-600">
+        <p className="mt-2 text-[#16382D]/70">
           View and track your account transactions.
         </p>
 
@@ -65,7 +65,7 @@ const Transactions = () => {
           <div className="w-full md:w-52">
             <label
               htmlFor="filter"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-[#16382D]"
             >
               Filter
             </label>
@@ -74,7 +74,7 @@ const Transactions = () => {
               id="filter"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-emerald-200 bg-white text-[#16382D] px-4 py-3 focus:border-[#059669] focus:outline-none"
             >
               <option value="All">All</option>
               <option value="Credit">Credit</option>
@@ -83,39 +83,39 @@ const Transactions = () => {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-xl bg-white shadow-sm">
+        <div className="mt-6 overflow-hidden rounded-xl bg-white border border-emerald-100 shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="border-b border-gray-200 bg-gray-50">
+              <thead className="border-b border-emerald-100 bg-[#F8F7F2]">
                 <tr>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">
+                  <th className="px-6 py-4 text-sm font-semibold text-[#16382D]/80">
                     Transaction
                   </th>
 
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">
+                  <th className="px-6 py-4 text-sm font-semibold text-[#16382D]/80">
                     Date
                   </th>
 
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">
+                  <th className="px-6 py-4 text-sm font-semibold text-[#16382D]/80">
                     Type
                   </th>
 
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">
+                  <th className="px-6 py-4 text-sm font-semibold text-[#16382D]/80">
                     Status
                   </th>
 
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-[#16382D]/80">
                     Amount
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-emerald-100">
                 {loading ? (
                   <tr>
                     <td
                       colSpan="5"
-                      className="px-6 py-12 text-center text-gray-500"
+                      className="px-6 py-12 text-center text-[#16382D]/60"
                     >
                       Loading transactions...
                     </td>
@@ -124,13 +124,13 @@ const Transactions = () => {
                   filteredTransactions.map((transaction) => (
                     <tr
                       key={transaction.id}
-                      className="transition hover:bg-gray-50"
+                      className="transition hover:bg-[#F8F7F2]"
                     >
-                      <td className="px-6 py-4 font-medium text-gray-800">
+                      <td className="px-6 py-4 font-medium text-[#16382D]">
                         {transaction.title}
                       </td>
 
-                      <td className="whitespace-nowrap px-6 py-4 text-gray-600">
+                      <td className="whitespace-nowrap px-6 py-4 text-[#16382D]/70">
                         {formatTransactionDate(transaction.createdAt)}
                       </td>
 
@@ -138,7 +138,7 @@ const Transactions = () => {
                         <span
                           className={`rounded-full px-3 py-1 text-sm font-medium ${
                             transaction.type === "Credit"
-                              ? "bg-green-100 text-green-700"
+                              ? "bg-[#D1FAE5] text-[#059669]"
                               : "bg-red-100 text-red-700"
                           }`}
                         >
@@ -147,7 +147,7 @@ const Transactions = () => {
                       </td>
 
                       <td className="px-6 py-4">
-                        <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
+                        <span className="rounded-full bg-[#D1FAE5] px-3 py-1 text-sm font-medium text-[#16382D]">
                           {transaction.status}
                         </span>
                       </td>
@@ -155,7 +155,7 @@ const Transactions = () => {
                       <td
                         className={`whitespace-nowrap px-6 py-4 text-right font-semibold ${
                           transaction.type === "Credit"
-                            ? "text-green-600"
+                            ? "text-[#059669]"
                             : "text-red-600"
                         }`}
                       >
@@ -168,7 +168,7 @@ const Transactions = () => {
                   <tr>
                     <td
                       colSpan="5"
-                      className="px-6 py-12 text-center text-gray-500"
+                      className="px-6 py-12 text-center text-[#16382D]/60"
                     >
                       {transactions.length === 0
                         ? "No transactions found yet."

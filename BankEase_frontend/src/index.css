@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+:root {
+  --color-primary: #059669;
+  --color-primary-hover: #047857;
+  --color-sidebar: #064E3B;
+  --color-background: #F8F7F2;
+  --color-surface: #FFFFFF;
+  --color-secondary: #D1FAE5;
+  --color-text: #16382D;
+}
+
+body {
+  background-color: #F8F7F2;
+  color: #16382D;
+}

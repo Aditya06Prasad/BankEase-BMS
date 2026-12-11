@@ -44,9 +44,9 @@ const Login = () => {
 
   return (
     <AuthLayout>
-      <h2 className="text-3xl font-bold text-slate-800">Welcome Back</h2>
+      <h2 className="text-3xl font-bold text-[#16382D]">Welcome Back</h2>
 
-      <p className="text-slate-500 mt-2 mb-8">
+      <p className="text-[#16382D]/70 mt-2 mb-8">
         Login to access your banking dashboard.
       </p>
 
@@ -81,12 +81,12 @@ const Login = () => {
               id="remember"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 accent-blue-600 cursor-pointer"
+              className="w-4 h-4 accent-[#059669] cursor-pointer"
             />
 
             <label
               htmlFor="remember"
-              className="text-sm text-slate-600 cursor-pointer"
+              className="text-sm text-[#16382D]/80 cursor-pointer"
             >
               Remember Me
             </label>
@@ -94,7 +94,7 @@ const Login = () => {
 
           <Link
             to="/forgot-password"
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+            className="text-sm text-[#059669] hover:text-[#047857] font-medium"
           >
             Forgot Password?
           </Link>
@@ -116,18 +116,18 @@ const Login = () => {
         </div>
 
         <div className="flex items-center my-6">
-          <div className="flex-1 border-t border-slate-300"></div>
+          <div className="flex-1 border-t border-emerald-200"></div>
 
-          <span className="px-4 text-sm text-slate-500">OR</span>
+          <span className="px-4 text-sm text-[#16382D]/60">OR</span>
 
-          <div className="flex-1 border-t border-slate-300"></div>
+          <div className="flex-1 border-t border-emerald-200"></div>
         </div>
 
-        <p className="text-center text-slate-600">
+        <p className="text-center text-[#16382D]/80">
           Don&apos;t have an account?{" "}
           <Link
             to="/register"
-            className="text-blue-600 font-semibold hover:text-blue-700"
+            className="text-[#059669] font-semibold hover:text-[#047857]"
           >
             Register
           </Link>

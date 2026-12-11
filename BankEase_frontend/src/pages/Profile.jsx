@@ -59,17 +59,17 @@ const Profile = () => {
       <div className="p-8 max-w-4xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800">My Profile</h1>
-            <p className="mt-2 text-gray-600">
+            <h1 className="text-3xl font-bold text-[#16382D]">My Profile</h1>
+            <p className="mt-2 text-[#16382D]/70">
               Review your personal details and banking summary.
             </p>
           </div>
 
           <Link
             to="/settings"
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-center font-semibold text-white transition hover:bg-blue-700"
+            className="rounded-lg bg-[#059669] px-5 py-2.5 text-center font-semibold text-white transition hover:bg-[#047857]"
           >
-            Edit Profile & Security
+            Edit Profile &amp; Security
           </Link>
         </div>
 
@@ -80,44 +80,44 @@ const Profile = () => {
         )}
 
         {loading ? (
-          <p className="mt-8 text-gray-500">Loading profile...</p>
+          <p className="mt-8 text-[#16382D]/60">Loading profile...</p>
         ) : (
           <div className="mt-8 space-y-6">
-            <div className="rounded-xl bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center gap-6">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-blue-100 text-2xl font-bold text-blue-600">
+            <div className="rounded-xl bg-white border border-emerald-100 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center gap-6">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#D1FAE5] text-2xl font-bold text-[#059669]">
                 {initials || "U"}
               </div>
               <div className="space-y-1">
-                <h2 className="text-2xl font-semibold text-gray-800">
+                <h2 className="text-2xl font-semibold text-[#16382D]">
                   {profile?.name}
                 </h2>
-                <p className="text-gray-600">{profile?.email}</p>
-                <p className="text-sm text-gray-500">
+                <p className="text-[#16382D]/80">{profile?.email}</p>
+                <p className="text-sm text-[#16382D]/60">
                   Phone: {profile?.phoneNumber || "Not set"}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-3">
-              <div className="rounded-xl bg-white p-6 shadow-sm">
-                <p className="text-sm text-gray-500">Linked Accounts</p>
-                <p className="mt-2 text-2xl font-bold text-gray-800">
+              <div className="rounded-xl bg-white border border-emerald-100 p-6 shadow-sm">
+                <p className="text-sm text-[#16382D]/60">Linked Accounts</p>
+                <p className="mt-2 text-2xl font-bold text-[#16382D]">
                   {accounts.length}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white p-6 shadow-sm">
-                <p className="text-sm text-gray-500">Total Balance</p>
-                <p className="mt-2 text-2xl font-bold text-gray-800">
+              <div className="rounded-xl bg-white border border-emerald-100 p-6 shadow-sm">
+                <p className="text-sm text-[#16382D]/60">Total Balance</p>
+                <p className="mt-2 text-2xl font-bold text-[#16382D]">
                   ₹{formatCurrency(totalBalance)}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white p-6 shadow-sm">
-                <p className="text-sm text-gray-500">Transaction PIN</p>
+              <div className="rounded-xl bg-white border border-emerald-100 p-6 shadow-sm">
+                <p className="text-sm text-[#16382D]/60">Transaction PIN</p>
                 <p
                   className={`mt-2 text-lg font-semibold ${
-                    profile?.hasPin ? "text-green-600" : "text-amber-600"
+                    profile?.hasPin ? "text-[#059669]" : "text-amber-600"
                   }`}
                 >
                   {profile?.hasPin ? "Configured" : "Not Set"}

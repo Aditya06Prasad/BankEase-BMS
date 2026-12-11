@@ -25,18 +25,18 @@ const PinModal = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 border border-emerald-100">
         <div className="flex justify-center mb-4">
-          <div className="bg-blue-100 p-4 rounded-full">
-            <FaLock className="text-blue-600 text-2xl" />
+          <div className="bg-[#D1FAE5] p-4 rounded-full">
+            <FaLock className="text-[#059669] text-2xl" />
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold text-center">
+        <h2 className="text-2xl font-bold text-center text-[#16382D]">
           {hasPin ? "Enter Transaction PIN" : "Create Transaction PIN"}
         </h2>
 
-        <p className="text-slate-500 text-center mt-2 mb-6">
+        <p className="text-[#16382D]/70 text-center mt-2 mb-6">
           {hasPin
             ? "Please enter your 4-digit PIN to confirm this transaction."
             : "First-time setup: enter a 4-digit PIN to secure your transactions."}
@@ -55,7 +55,7 @@ const PinModal = ({
               setLocalError("");
             }
           }}
-          className="w-full border border-slate-300 rounded-lg px-4 py-3 text-center text-2xl tracking-[12px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border border-emerald-200 text-[#16382D] rounded-lg px-4 py-3 text-center text-2xl tracking-[12px] focus:outline-none focus:ring-2 focus:ring-[#059669]"
         />
 
         {errorMessage && (

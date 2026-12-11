@@ -24,7 +24,7 @@ const navItems = [
 
 const Sidebar = () => {
   return (
-    <aside className="w-full md:w-64 bg-white shadow-md md:min-h-[calc(100vh-4rem)] p-5 shrink-0">
+    <aside className="w-full md:w-64 bg-[#064E3B] text-white shadow-md md:min-h-[calc(100vh-4rem)] p-5 shrink-0">
       <ul className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-2 md:gap-3">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -35,8 +35,8 @@ const Sidebar = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-3 p-3 rounded-lg transition ${
                     isActive
-                      ? "bg-blue-100 text-blue-600 font-semibold"
-                      : "hover:bg-gray-100 text-gray-700"
+                      ? "bg-[#D1FAE5] text-[#16382D] font-semibold shadow-sm"
+                      : "text-emerald-50 hover:bg-[#059669]/40 hover:text-white"
                   }`
                 }
               >

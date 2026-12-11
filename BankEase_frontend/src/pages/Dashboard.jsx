@@ -53,7 +53,7 @@ const Dashboard = () => {
     <MainLayout>
       <div className="p-6">
         <div className="space-y-6">
-          <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
+          <h1 className="text-3xl font-bold text-[#16382D]">Dashboard</h1>
 
           {error && (
             <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">

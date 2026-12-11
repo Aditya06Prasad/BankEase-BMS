@@ -13,17 +13,17 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="h-16 bg-white shadow flex items-center justify-between px-6">
-      <Link to="/dashboard" className="text-2xl font-bold text-blue-600">
+    <nav className="h-16 bg-white border-b border-emerald-100 shadow-sm flex items-center justify-between px-6">
+      <Link to="/dashboard" className="text-2xl font-bold text-[#059669]">
         BankEase
       </Link>
 
       <div className="flex items-center gap-4">
         <Link
           to="/profile"
-          className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
+          className="flex items-center gap-2 text-[#16382D] hover:text-[#059669] transition"
         >
-          <FaUserCircle className="text-2xl text-gray-600" />
+          <FaUserCircle className="text-2xl text-[#059669]" />
           <span className="font-medium">{user?.name || "User"}</span>
         </Link>
 
