@@ -33,33 +33,25 @@ public class JwtService {
                 .compact();
     }
 
-    public String extractEmail(String token) {
-
+    public Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
                 .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+                .getPayload();
+    }
+
+    public String extractEmail(String token) {
+        return extractAllClaims(token).getSubject();
     }
 
     public boolean isTokenValid(String token, String email) {
-
         try {
-
-            String tokenEmail = extractEmail(token);
-
-            Date expiration = Jwts.parser()
-                    .verifyWith(getSigningKey())
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload()
-                    .getExpiration();
-
-            return tokenEmail.equals(email) && expiration.after(new Date());
-
+            Claims claims = extractAllClaims(token);
+            String tokenEmail = claims.getSubject();
+            Date expiration = claims.getExpiration();
+            return tokenEmail != null && tokenEmail.equals(email) && expiration != null && expiration.after(new Date());
         } catch (Exception e) {
-
             return false;
         }
     }

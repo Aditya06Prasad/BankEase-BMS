@@ -1,13 +1,20 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import AuthLayout from "../layouts/AuthLayout";
 import InputField from "../components/InputField";
 import PasswordField from "../components/PasswordField";
 import Button from "../components/Button";
+import { useAuth } from "../context/AuthContext";
+import api, { getApiErrorMessage } from "../services/api";
 
 const Register = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -18,61 +25,76 @@ const Register = () => {
   });
 
   const handleChange = (e) => {
+    setError("");
+    setSuccess("");
     setFormData({
       ...formData,
       [e.target.id]: e.target.value,
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    // Empty field validation
     if (
-      !formData.fullName ||
-      !formData.email ||
+      !formData.fullName.trim() ||
+      !formData.email.trim() ||
       !formData.password ||
       !formData.confirmPassword ||
-      !formData.phone
+      !formData.phone.trim()
     ) {
       setError("Please fill in all the details.");
       return;
     }
 
-    // Email validation
-    if (
-      !formData.email.includes("@") ||
-      !formData.email.includes(".")
-    ) {
+    if (!formData.email.includes("@") || !formData.email.includes(".")) {
       setError("Please enter a valid email.");
       return;
     }
 
-    // Password validation
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords didn't match.");
       return;
     }
 
-    console.log(formData);
+    if (!/^\+?\d{7,15}$/.test(formData.phone.replace(/[\s-]/g, ""))) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
 
-    setSuccess("Registration successful!");
-
-    // Clear the form
-    setFormData({
-      fullName: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      phone: "",
-    });
+    setLoading(true);
+    try {
+      const { data } = await api.post("/register", {
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        phoneNumber: formData.phone.trim(),
+      });
+      setSuccess("Registration successful! Redirecting to dashboard...");
+      login(data, true);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Registration failed. Please try again."));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <AuthLayout>
+      <h2 className="text-3xl font-bold text-slate-800">Create Account</h2>
+      <p className="text-slate-500 mt-2 mb-6">
+        Open your BankEase account in seconds.
+      </p>
+
       <form onSubmit={handleSubmit}>
         <InputField
           label="Full Name"
@@ -95,7 +117,7 @@ const Register = () => {
         <PasswordField
           label="Password"
           id="password"
-          placeholder="Enter your password"
+          placeholder="Enter your password (min 8 chars)"
           value={formData.password}
           onChange={handleChange}
         />
@@ -117,19 +139,36 @@ const Register = () => {
           onChange={handleChange}
         />
 
-        <Button text="Register" type="submit" fullWidth/>
+        <div className="mt-4">
+          <Button
+            text={loading ? "Registering..." : "Register"}
+            type="submit"
+            fullWidth
+            disabled={loading}
+          />
+        </div>
 
         {error && (
-          <p className="mt-3 text-sm text-red-500">
+          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
             {error}
           </p>
         )}
 
         {success && (
-          <p className="mt-3 text-sm text-green-600">
+          <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-600">
             {success}
           </p>
         )}
+
+        <p className="text-center text-slate-600 mt-6">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="text-blue-600 font-semibold hover:text-blue-700"
+          >
+            Login
+          </Link>
+        </p>
       </form>
     </AuthLayout>
   );

@@ -1,52 +1,51 @@
-const transactions = [
-  {
-    id: 1,
-    title: "Netflix Subscription",
-    date: "Today",
-    amount: "- ₹499",
-  },
-  {
-    id: 2,
-    title: "Salary",
-    date: "Yesterday",
-    amount: "+ ₹50,000",
-  },
-  {
-    id: 3,
-    title: "Swiggy",
-    date: "2 Jul",
-    amount: "- ₹320",
-  },
-];
+import { Link } from "react-router-dom";
+import { formatCurrency, formatTransactionDate } from "../../utils/format";
 
-const RecentTransactions = () => {
+const RecentTransactions = ({ transactions = [], loading = false }) => {
   return (
     <div className="bg-white rounded-xl shadow p-6">
-      <h2 className="text-xl font-semibold mb-4">
-        Recent Transactions
-      </h2>
-
-      {transactions.map((items) => (
-        <div
-          key={items.id}
-          className="flex justify-between items-center py-3 border-b last:border-none"
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-semibold">Recent Transactions</h2>
+        <Link
+          to="/transactions"
+          className="text-sm font-medium text-blue-600 hover:text-blue-700"
         >
-          <div>
-            <h3 className="font-medium">{items.title}</h3>
-            <p className="text-sm text-gray-500">{items.date}</p>
-          </div>
+          View All
+        </Link>
+      </div>
 
-          <span
-            className={`font-semibold ${
-              items.amount.startsWith("+")
-                ? "text-green-600"
-                : "text-red-500"
-            }`}
-          >
-            {items.amount}
-          </span>
-        </div>
-      ))}
+      {loading ? (
+        <p className="text-gray-500 py-4">Loading recent transactions...</p>
+      ) : transactions.length === 0 ? (
+        <p className="text-gray-500 py-4">
+          No transactions yet. Try depositing money into your account.
+        </p>
+      ) : (
+        transactions.map((item) => {
+          const isCredit = item.type === "Credit";
+          return (
+            <div
+              key={item.id}
+              className="flex justify-between items-center py-3 border-b last:border-none"
+            >
+              <div>
+                <h3 className="font-medium text-gray-800">{item.title}</h3>
+                <p className="text-sm text-gray-500">
+                  {formatTransactionDate(item.createdAt)}
+                </p>
+              </div>
+
+              <span
+                className={`font-semibold ${
+                  isCredit ? "text-green-600" : "text-red-500"
+                }`}
+              >
+                {isCredit ? "+" : "-"} ₹{formatCurrency(item.amount)}
+              </span>
+            </div>
+          );
+        })
+      )}
     </div>
   );
 };

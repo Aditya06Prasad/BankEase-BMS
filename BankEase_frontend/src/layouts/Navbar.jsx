@@ -1,28 +1,33 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaUserCircle } from "react-icons/fa";
 import Button from "../components/Button";
+import { useAuth } from "../context/AuthContext";
 
-const Navbar = ({ setIsAuthenticated }) => {
+const Navbar = () => {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
-  const handleLogout = () =>{
-    setIsAuthenticated(false);
+  const handleLogout = () => {
+    logout();
     navigate("/login");
-  }
+  };
+
   return (
     <nav className="h-16 bg-white shadow flex items-center justify-between px-6">
-      <h1 className="text-2xl font-bold text-blue-600">
+      <Link to="/dashboard" className="text-2xl font-bold text-blue-600">
         BankEase
-      </h1>
+      </Link>
 
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
+        <Link
+          to="/profile"
+          className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
+        >
           <FaUserCircle className="text-2xl text-gray-600" />
-          <span className="font-medium">Aditya</span>
-        </div>
+          <span className="font-medium">{user?.name || "User"}</span>
+        </Link>
 
-        <Button text="Logout" variant="danger" onClick={handleLogout}/>
+        <Button text="Logout" variant="danger" onClick={handleLogout} />
       </div>
     </nav>
   );

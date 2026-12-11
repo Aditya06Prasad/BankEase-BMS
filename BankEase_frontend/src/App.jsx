@@ -1,16 +1,14 @@
-import React, { useState } from "react";
 import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
 import AppRoutes from "./routes/AppRoutes";
 
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   return (
-    <BrowserRouter>
-      <AppRoutes
-        isAuthenticated={isAuthenticated}
-        setIsAuthenticated={setIsAuthenticated}
-      />
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   );
 };
 

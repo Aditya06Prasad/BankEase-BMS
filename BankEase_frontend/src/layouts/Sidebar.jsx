@@ -1,5 +1,4 @@
-import React from "react";
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import {
   FaHome,
@@ -7,80 +6,46 @@ import {
   FaWallet,
   FaHistory,
   FaCog,
+  FaArrowDown,
+  FaArrowUp,
+  FaUser,
 } from "react-icons/fa";
+
+const navItems = [
+  { to: "/dashboard", label: "Dashboard", icon: FaHome },
+  { to: "/accounts", label: "Accounts", icon: FaWallet },
+  { to: "/deposit", label: "Deposit", icon: FaArrowDown },
+  { to: "/withdraw", label: "Withdraw", icon: FaArrowUp },
+  { to: "/transfer", label: "Transfer", icon: FaExchangeAlt },
+  { to: "/transactions", label: "Transactions", icon: FaHistory },
+  { to: "/profile", label: "Profile", icon: FaUser },
+  { to: "/settings", label: "Settings", icon: FaCog },
+];
 
 const Sidebar = () => {
   return (
-    <aside className="w-64 bg-white shadow-md min-h-[calc(100vh-4rem)] p-5">
-      <ul className="space-y-3">
-        <NavLink
-          to="/dashboard"
-          className={({ isActive }) =>
-            `flex items-center gap-3 p-3 rounded-lg ${
-              isActive
-                ? "bg-blue-100 text-blue-600 font-semibold"
-                : "hover:bg-gray-100"
-            }`
-          }
-        >
-          <FaHome />
-          <span>Dashboard</span>
-        </NavLink>
-
-        <NavLink
-          to="/transfer"
-          className={({ isActive }) =>
-            `flex items-center gap-3 p-3 rounded-lg ${
-              isActive
-                ? "bg-blue-100 text-blue-600 font-semibold"
-                : "hover:bg-gray-100"
-            }`
-          }
-        >
-          <FaExchangeAlt />
-          <span>Transfer</span>
-        </NavLink>
-        <NavLink
-          to="/accounts"
-          className={({ isActive }) =>
-            `flex items-center gap-3 p-3 rounded-lg ${
-              isActive
-                ? "bg-blue-100 text-blue-600 font-semibold"
-                : "hover:bg-gray-100"
-            }`
-          }
-        >
-          <FaWallet />
-          <span>Accounts</span>
-        </NavLink>
-
-        <NavLink
-          to="/transactions"
-          className={({ isActive }) =>
-            `flex items-center gap-3 p-3 rounded-lg ${
-              isActive
-                ? "bg-blue-100 text-blue-600 font-semibold"
-                : "hover:bg-gray-100"
-            }`
-          }
-        >
-          <FaHistory />
-          <span>Transactions</span>
-        </NavLink>
-
-        <NavLink
-          to="/settings"
-          className={({ isActive }) =>
-            `flex items-center gap-3 p-3 rounded-lg ${
-              isActive
-                ? "bg-blue-100 text-blue-600 font-semibold"
-                : "hover:bg-gray-100"
-            }`
-          }
-        >
-          <FaCog />
-          <span>Settings</span>
-        </NavLink>
+    <aside className="w-full md:w-64 bg-white shadow-md md:min-h-[calc(100vh-4rem)] p-5 shrink-0">
+      <ul className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-2 md:gap-3">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 p-3 rounded-lg transition ${
+                    isActive
+                      ? "bg-blue-100 text-blue-600 font-semibold"
+                      : "hover:bg-gray-100 text-gray-700"
+                  }`
+                }
+              >
+                <Icon />
+                <span>{item.label}</span>
+              </NavLink>
+            </li>
+          );
+        })}
       </ul>
     </aside>
   );
